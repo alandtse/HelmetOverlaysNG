@@ -3,6 +3,7 @@
 
 #include "pch.h"
 
+#include "HelmetToggle.h"
 #include "LowPass.h"
 #include "Muffle.h"
 #include "OriginalMod.h"
@@ -33,6 +34,7 @@ namespace
 			break;
 		case SKSE::MessagingInterface::kDataLoaded:
 			HONG::OverlayController::GetSingleton()->Register();
+			HONG::HelmetToggle::Init();
 			HONG::Muffle::Init();
 			HONG::UI::Register();
 			if (HONG::OriginalMod::IsInstalled()) {

@@ -154,6 +154,7 @@ namespace HONG
 		maskMarginPx = static_cast<int>(GetFloat(ini, "General", "iMaskMarginPx", static_cast<float>(maskMarginPx), Range::kMaskMargin));
 		hideInMenus = ini.GetBoolValue("General", "bHideInMenus", hideInMenus);
 		suppressOriginal = ini.GetBoolValue("General", "bSuppressOriginal", suppressOriginal);
+		respectHelmetToggle = ini.GetBoolValue("General", "bRespectHelmetToggle", respectHelmetToggle);
 		skipWigs = ini.GetBoolValue("General", "bSkipWigs", skipWigs);
 		skipCirclets = ini.GetBoolValue("General", "bSkipCirclets", skipCirclets);
 		debugTools = ini.GetBoolValue("General", "bDebugTools", debugTools);
@@ -212,6 +213,7 @@ namespace HONG
 		ini.SetLongValue("General", "iMaskMarginPx", maskMarginPx);
 		ini.SetBoolValue("General", "bHideInMenus", hideInMenus);
 		ini.SetBoolValue("General", "bSuppressOriginal", suppressOriginal);
+		ini.SetBoolValue("General", "bRespectHelmetToggle", respectHelmetToggle);
 		ini.SetBoolValue("General", "bSkipWigs", skipWigs);
 		ini.SetBoolValue("General", "bSkipCirclets", skipCirclets);
 		ini.SetBoolValue("General", "bDebugTools", debugTools);
