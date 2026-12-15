@@ -71,7 +71,7 @@ namespace HONG
 		// Publish the overlay's fully opaque region so a renderer plugin can skip shading behind it.
 		bool opaqueMask{ true };
 		int maskMarginPx{ 8 };
-		// Stop ScribeOverlays.esp's quests so its SWF widget doesn't draw a second overlay.
+		// Hide the original Helmet Overlays SWF widget so it doesn't draw a second overlay.
 		bool suppressOriginal{ true };
 		// Wigs (hair slot alone) and circlets (circlet slot without the hair or head slot, which helmets and
 		// masks also occupy) have no helmet art; skip them in the coverage scan and when picking the worn headgear.

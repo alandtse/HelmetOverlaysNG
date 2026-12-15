@@ -36,15 +36,13 @@ namespace
 			HONG::Muffle::Init();
 			HONG::UI::Register();
 			if (HONG::OriginalMod::IsInstalled()) {
-				logger::info("ScribeOverlays.esp detected; original widget {}.",
-					HONG::Settings::GetSingleton()->suppressOriginal ? "will be suppressed" : "left running (two overlays will draw)");
+				logger::info("Original Helmet Overlays detected; its widget {}.",
+					HONG::Settings::GetSingleton()->suppressOriginal ? "will be hidden" : "left running (two overlays will draw)");
 			}
 			break;
 		case SKSE::MessagingInterface::kPostLoadGame:
 		case SKSE::MessagingInterface::kNewGame:
-			if (HONG::Settings::GetSingleton()->suppressOriginal) {
-				HONG::OriginalMod::Suppress();
-			}
+			HONG::OriginalMod::Rescan();
 			HONG::OverlayController::GetSingleton()->MarkDirty();
 			break;
 		default:

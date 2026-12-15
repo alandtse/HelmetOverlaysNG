@@ -102,8 +102,12 @@ share a translation unit with `imgui.h`.
 
 ## Original mod coexistence
 
-`bSuppressOriginal` stops the quests of `ScribeOverlays.esp` on each save load and new game, so its widget
-cannot draw a second overlay. The ESP stays in the load order for its art.
+`bSuppressOriginal` sets the `_alpha` of the original overlay movie's holder clip to 0 inside the HUD
+movie, found by its `_url` in SkyUI's `_root.WidgetContainer` (`overlaywidget.swf`, `ScribeOverlays.esp`) or
+in the older build's `_root.ViewLoader.Instance.ViewContainer` (`HelmetView.swf`, `HelmetView.esp`). The
+original scripts keep running and nothing is written to the save, so turning the setting off shows the widget
+again. Stopping the quests does not work: the loaded movie and the player-alias events stay live. Only the
+art is needed, so the original ESPs can also be disabled.
 
 ## Open items
 
