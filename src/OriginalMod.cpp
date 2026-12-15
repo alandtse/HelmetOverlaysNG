@@ -3,6 +3,7 @@
 
 #include "OriginalMod.h"
 
+#include "OriginalScanPlan.h"
 #include "OriginalWidgetUrl.h"
 
 namespace HONG::OriginalMod
@@ -11,27 +12,43 @@ namespace HONG::OriginalMod
 	{
 		constexpr std::array kPluginNames{ "ScribeOverlays.esp"sv, "HelmetView.esp"sv };
 		constexpr int kSlots = 128;
-		constexpr auto kScanInterval = std::chrono::milliseconds(250);
 		constexpr double kHiddenAlpha = 0.0;
 		constexpr double kShownAlpha = 100.0;
 
-		// Hide by holder _alpha only: scripts and HUD modes rewrite the content and _visible.
-		int SetOverlayAlpha(RE::GFxMovieView& a_hud, double a_alpha)
+		std::atomic_bool g_rescan{ false };
+
+		struct Holder
 		{
-			int found = 0;
+			std::string path;  // e.g. "_root.WidgetContainer.3"
+			std::string_view movie;
+		};
+
+		bool StillLoaded(RE::GFxMovieView& a_hud, const Holder& a_holder)
+		{
+			RE::GFxValue url;
+			return a_hud.GetVariable(&url, (a_holder.path + "._url").c_str()) && url.IsString() &&
+			       IsMovie(url.GetString(), a_holder.movie);
+		}
+
+		// Hide by holder _alpha only: scripts and HUD modes rewrite the content and _visible.
+		void SetAlpha(RE::GFxMovieView& a_hud, const Holder& a_holder, double a_alpha)
+		{
+			a_hud.SetVariableDouble((a_holder.path + "._alpha").c_str(), a_alpha, RE::GFxMovie::SetVarType::kNormal);
+		}
+
+		std::vector<Holder> FindHolders(RE::GFxMovieView& a_hud)
+		{
+			std::vector<Holder> found;
 			for (const auto& [container, movie] : kOverlaySlots) {
 				RE::GFxValue value;
 				if (!a_hud.GetVariable(&value, container) || !value.IsObject()) {
 					continue;
 				}
 				for (int slot = 0; slot < kSlots; ++slot) {
-					const auto holder = std::format("{}.{}", container, slot);
-					if (!a_hud.GetVariable(&value, (holder + "._url").c_str()) || !value.IsString() ||
-						!IsMovie(value.GetString(), movie)) {
-						continue;
+					Holder holder{ std::format("{}.{}", container, slot), movie };
+					if (StillLoaded(a_hud, holder)) {
+						found.push_back(std::move(holder));
 					}
-					a_hud.SetVariableDouble((holder + "._alpha").c_str(), a_alpha, RE::GFxMovie::SetVarType::kNormal);
-					++found;
 				}
 			}
 			return found;
@@ -46,31 +63,69 @@ namespace HONG::OriginalMod
 		});
 	}
 
+	void Rescan()
+	{
+		g_rescan.store(true);
+	}
+
 	void Update(RE::GFxMovieView* a_hud, bool a_suppress)
 	{
-		static std::chrono::steady_clock::time_point lastScan;
-		static bool hidden = false;
+		using Clock = std::chrono::steady_clock;
+		static RE::GFxMovieView* hud = nullptr;
+		static std::vector<Holder> holders;
+		static Clock::time_point lastTick, lastFull, discoverUntil;
 		static bool logged = false;
+		static bool suppressing = false;
 
 		static const bool installed = IsInstalled();
-		if (!installed || !a_hud || (!a_suppress && !hidden)) {
+		if (!installed || !a_hud) {
 			return;
 		}
-		const auto now = std::chrono::steady_clock::now();
-		if (now - lastScan < kScanInterval) {
-			return;
-		}
-		lastScan = now;
 
 		if (!a_suppress) {
-			SetOverlayAlpha(*a_hud, kShownAlpha);
-			hidden = false;
-		} else if (SetOverlayAlpha(*a_hud, kHiddenAlpha) > 0) {
-			hidden = true;
-			if (!logged) {
-				logged = true;
-				logger::info("Hid the original Helmet Overlays widget.");
+			suppressing = false;
+			if (!holders.empty()) {
+				for (const auto& holder : holders) {
+					if (StillLoaded(*a_hud, holder)) {
+						SetAlpha(*a_hud, holder, kShownAlpha);
+					}
+				}
+				holders.clear();
 			}
+			return;
+		}
+
+		const auto now = Clock::now();
+		bool force = g_rescan.exchange(false) || !suppressing;
+		suppressing = true;
+		if (a_hud != hud) {
+			hud = a_hud;
+			holders.clear();
+			force = true;
+		}
+		if (force) {
+			discoverUntil = now + kDiscoveryWindow;
+		}
+
+		const auto ms = [](Clock::duration a_d) { return std::chrono::duration_cast<std::chrono::milliseconds>(a_d); };
+		const auto plan = PlanScan(ms(now - lastTick), ms(now - lastFull), force, now < discoverUntil, !holders.empty());
+		if (plan == ScanKind::kNone) {
+			return;
+		}
+		lastTick = now;
+
+		if (plan == ScanKind::kFull) {
+			lastFull = now;
+			holders = FindHolders(*a_hud);
+		} else {
+			std::erase_if(holders, [&](const Holder& a_holder) { return !StillLoaded(*a_hud, a_holder); });
+		}
+		for (const auto& holder : holders) {
+			SetAlpha(*a_hud, holder, kHiddenAlpha);
+		}
+		if (!holders.empty() && !logged) {
+			logged = true;
+			logger::info("Hid the original Helmet Overlays widget.");
 		}
 	}
 }

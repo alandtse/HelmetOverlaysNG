@@ -42,6 +42,7 @@ namespace
 			break;
 		case SKSE::MessagingInterface::kPostLoadGame:
 		case SKSE::MessagingInterface::kNewGame:
+			HONG::OriginalMod::Rescan();
 			HONG::OverlayController::GetSingleton()->MarkDirty();
 			break;
 		default:

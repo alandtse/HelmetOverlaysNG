@@ -13,4 +13,8 @@ namespace HONG::OriginalMod
 	// again when the setting is turned off. Its quests and scripts keep running, so nothing is
 	// written to the save. Call from the HUD's PostDisplay; scans are rate limited.
 	void Update(RE::GFxMovieView* a_hud, bool a_suppress);
+
+	// The original widget loads after a game load, with no event of its own: call on load/new game so the
+	// next frames search every slot for it.
+	void Rescan();
 }
