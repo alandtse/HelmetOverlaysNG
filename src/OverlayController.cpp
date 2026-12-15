@@ -6,6 +6,7 @@
 #include "AnimStyleCase.h"
 #include "Debug.h"
 #include "HelmetProfile.h"
+#include "HelmetToggle.h"
 #include "LightLevel.h"
 #include "OverlayAlpha.h"
 #include "OverlayResolver.h"
@@ -131,6 +132,10 @@ namespace HONG
 			if (!camera || !camera->IsInFirstPerson()) {
 				return false;
 			}
+		}
+		const bool previewing = _previewId.load(std::memory_order_relaxed) != 0 || !_currentFile.empty();
+		if (!previewing && settings->respectHelmetToggle && HelmetToggle::IsHidden()) {
+			return false;
 		}
 		return !HiddenMenuOpen();
 	}

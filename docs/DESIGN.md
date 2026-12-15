@@ -26,7 +26,7 @@ TESEquipEvent (player)  -> dirty flag
 HUDMenu::PostDisplay    -> OverlayController::Update(dt)
                              Refresh: worn head/hair armor (or the debug preview) -> Resolver
                                       (world model, own sex then other) -> TextureCache (DDS -> SRV)
-                             gate: enabled, 3D loaded, first person (flat), no hidden menu open
+                             gate: enabled, 3D loaded, first person (flat), Helmet Toggle 2 shown, no hidden menu open
                              per-layer progress -> alpha / scale / offset (+ sway on flat)
                           -> Muffle::Update(worn amount) -> LowPass::SetTarget + category attenuation
                           -> Renderer: flat = ImGui background draw list; VR = helper HUD plane
@@ -104,6 +104,14 @@ share a translation unit with `imgui.h`.
 
 `bSuppressOriginal` stops the quests of `ScribeOverlays.esp` on each save load and new game, so its widget
 cannot draw a second overlay. The ESP stays in the load order for its art.
+
+## Helmet Toggle 2 compatibility
+
+Helmet Toggle 2 hides helmets, hoods, masks, circlets and raised visors via Dynamic Armor Variants (swapping
+the `TESObjectARMA` at 3D build time while leaving the `TESObjectARMO` equipped). When `Helmet Toggle 2.esp`
+is loaded and `bRespectHelmetToggle` is enabled, `HelmetToggle` reads its `HT_HelmetState` global (`0x804`)
+inside `OverlayController::Gated()`, fading the overlay (and sound muffling / opaque mask) out whenever
+Helmet Toggle 2 hides headgear or raises a visor.
 
 ## Open items
 

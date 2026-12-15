@@ -359,6 +359,8 @@ namespace HONG::UI
 			if (ImGuiMCP::CollapsingHeader("Compatibility", 0)) {
 				ImGuiMCP::Checkbox("Suppress the other Helmet Overlays widget", &s->suppressOriginal);
 				Tip("Stops the ScribeOverlays.esp widget on load so a second overlay does not draw. Keep its ESP and art installed. Takes effect on the next load.");
+				ImGuiMCP::Checkbox("Hide when Helmet Toggle 2 hides headgear", &s->respectHelmetToggle);
+				Tip("Fades the overlay out while Helmet Toggle 2 has your helmet, hood, mask or visor hidden or raised. Takes effect immediately.");
 			}
 
 			if (!vr && ImGuiMCP::CollapsingHeader("Performance", 0)) {
