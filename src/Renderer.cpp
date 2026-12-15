@@ -9,6 +9,7 @@
 #include "ImGuiVRHelperClientSDK.h"
 #include "MenuOrder.h"
 #include "Muffle.h"
+#include "OriginalMod.h"
 #include "OverlayAlpha.h"
 #include "OverlayController.h"
 #include "OverlayMask.h"
@@ -290,6 +291,7 @@ namespace HONG::Renderer
 		{
 			static void thunk(RE::IMenu* a_menu)
 			{
+				OriginalMod::Update(a_menu->uiMovie.get(), Settings::GetSingleton()->suppressOriginal);
 				func(a_menu);
 
 				if (!g_initialized.load()) {

@@ -5,13 +5,12 @@
 
 namespace HONG::OriginalMod
 {
-	// True when ScribeOverlays.esp (Helmet Overlays 2.0, the SWF widget) is in
-	// the load order. Valid from kDataLoaded.
+	// True when a plugin of the original Helmet Overlays (either build) is in the load order.
+	// Valid from kDataLoaded.
 	bool IsInstalled();
 
-	// Stops the original mod's quests so its SWF widget never draws a second
-	// overlay. The original also ships the art, so its ESP stays in the load
-	// order; only its scripts are silenced. No-op when not installed. Call on
-	// each game load/new game (a start-enabled quest restarts per session).
-	void Suppress();
+	// Hides the original mod's overlay movie inside the HUD while a_suppress is set, and shows it
+	// again when the setting is turned off. Its quests and scripts keep running, so nothing is
+	// written to the save. Call from the HUD's PostDisplay; scans are rate limited.
+	void Update(RE::GFxMovieView* a_hud, bool a_suppress);
 }

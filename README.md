@@ -35,7 +35,7 @@ See [docs/DESIGN.md](docs/DESIGN.md) for how it works and the open items, and
 - Sound muffling scaled by helmet type, from the armor class and how closed the overlay art is.
 - World-sound attenuation and a low-pass filter, on by default, as separate settings.
 - In-game settings and a debug page through [SKSE Menu Framework](https://github.com/alandtse/SKSE-Menu-Framework-3) (optional).
-- Can stop the original `ScribeOverlays.esp` widget from drawing a second overlay.
+- Can hide the original Helmet Overlays widget so it does not draw a second overlay.
 
 ## Build
 
