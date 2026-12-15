@@ -36,6 +36,11 @@ namespace HONG::OriginalMod
 			a_hud.SetVariableDouble((a_holder.path + "._alpha").c_str(), a_alpha, RE::GFxMovie::SetVarType::kNormal);
 		}
 
+		void Release(RE::GFxMovieView& a_hud, const Holder& a_holder)
+		{
+			SetAlpha(a_hud, a_holder, kShownAlpha);
+		}
+
 		std::vector<Holder> FindHolders(RE::GFxMovieView& a_hud)
 		{
 			std::vector<Holder> found;
@@ -86,9 +91,7 @@ namespace HONG::OriginalMod
 			suppressing = false;
 			if (!holders.empty()) {
 				for (const auto& holder : holders) {
-					if (StillLoaded(*a_hud, holder)) {
-						SetAlpha(*a_hud, holder, kShownAlpha);
-					}
+					Release(*a_hud, holder);
 				}
 				holders.clear();
 			}
@@ -116,9 +119,21 @@ namespace HONG::OriginalMod
 
 		if (plan == ScanKind::kFull) {
 			lastFull = now;
-			holders = FindHolders(*a_hud);
+			auto found = FindHolders(*a_hud);
+			for (const auto& holder : holders) {
+				if (std::ranges::none_of(found, [&](const Holder& a_found) { return a_found.path == holder.path; })) {
+					Release(*a_hud, holder);
+				}
+			}
+			holders = std::move(found);
 		} else {
-			std::erase_if(holders, [&](const Holder& a_holder) { return !StillLoaded(*a_hud, a_holder); });
+			std::erase_if(holders, [&](const Holder& a_holder) {
+				if (StillLoaded(*a_hud, a_holder)) {
+					return false;
+				}
+				Release(*a_hud, a_holder);
+				return true;
+			});
 		}
 		for (const auto& holder : holders) {
 			SetAlpha(*a_hud, holder, kHiddenAlpha);
