@@ -23,6 +23,7 @@ namespace logger = SKSE::log;
 
 #include "OverlayAlpha.h"
 #include "SKSEMenuFramework.h"
+#include <EmbedLicenses/MenuPage.h>
 
 #include "ArtMetrics.h"
 #include "ArtName.h"
@@ -689,6 +690,7 @@ namespace HONG::UI
 		SKSEMenuFramework::AddSectionItem("Sound", RenderSound);
 		SKSEMenuFramework::AddSectionItem("Menus", RenderMenus);
 		SKSEMenuFramework::AddSectionItem("Debug", RenderDebug);
+		EmbedLicenses::AddMenuPage({ "Helmet Overlays NG is licensed under the GPL-3.0, without any warranty.", "Source: https://github.com/alandtse/HelmetOverlaysNG" });
 		logger::info("Registered SMF pages (framework v{:.1f}).", SKSEMenuFramework::GetMenuFrameworkVersion());
 	}
 }

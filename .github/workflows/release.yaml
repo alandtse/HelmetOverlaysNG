@@ -101,6 +101,7 @@ jobs:
           # in the repo. The overlay art ships in its own mods.
           mkdir -p "$stage/SKSE/Plugins"
           cp bin/HelmetOverlaysNG.dll bin/HelmetOverlaysNG.pdb "$stage/SKSE/Plugins/"
+          cp -r bin/Docs "$stage/"
           7z a -t7z -mx=9 "${stage}.7z" "$stage"
           echo "archive=${stage}.7z" >> "$GITHUB_OUTPUT"
           echo "Built ${stage}.7z:"

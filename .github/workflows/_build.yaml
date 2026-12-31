@@ -68,6 +68,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path staging | Out-Null
           Copy-Item "$out/HelmetOverlaysNG.dll" staging/
           Copy-Item "$out/HelmetOverlaysNG.pdb" staging/
+          Copy-Item "$out/Docs" staging/Docs -Recurse
 
       - name: Upload binaries
         uses: actions/upload-artifact@v7
